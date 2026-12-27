@@ -25,6 +25,17 @@ def test_project_files():
     assert vm.s["items"] and vm.assets
 
 
+def test_grid_width(tmp_path):
+    path = tmp_path / "grid.dndparty"
+    state = party()
+    assert state.pop("grid_width") == 1
+    write(path, state, {})
+    assert read(path)[0]["grid_width"] == 1
+    state["grid_width"] = 4
+    write(path, state, {})
+    assert read(path)[0]["grid_width"] == 4
+
+
 def test_board():
     w = Window()
     w.show()

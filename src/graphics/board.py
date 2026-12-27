@@ -116,7 +116,7 @@ class Board(QWidget):
             return
         c = QColor(s["color"])
         c.setAlpha(s["alpha"])
-        p.setPen(pen(c))
+        p.setPen(pen(c, s["grid_width"]))
         if s["grid"] == 1:
             for i in range(floor(r.left() / d), ceil(r.right() / d)):
                 p.drawLine(QLineF(i * d, r.top(), i * d, r.bottom()))

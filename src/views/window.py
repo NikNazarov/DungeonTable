@@ -395,6 +395,7 @@ class Window(QMainWindow):
                     self.t("Нет;Квадрат;Гексагон|Off;Square;Hex").split(";"),
                 ),
                 ("cell", "Шаг px|Pitch px", (4, 2048)),
+                ("grid_width", "Толщина линий (пикс.)|Line width (px)", (1, 10)),
                 ("color", "Цвет|Color", "color"),
                 ("alpha", "Непрозрачность|Opacity", (0, 255)),
                 ("snap", "Привязка|Snap", "check"),

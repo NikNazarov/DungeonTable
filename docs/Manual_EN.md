@@ -9,7 +9,7 @@ Launch DungeonTable.exe after installation. From a source checkout, run `python 
 - Use Pointer and Ctrl-click to toggle selection. Marquee selects fully enclosed unlocked objects. **Esc** returns to Pointer. **Ctrl+G** links a selection and **Ctrl+Shift+G** ungroups it.
 - Drag or use arrows on the board. Shift with arrows moves by one grid step. **Ctrl+R** scales by percentage, **R** rotates in degrees, **Ctrl+D** duplicates, **Delete** removes. Unlock before transforming. **Ctrl+Z / Ctrl+Y** undo and redo up to 80 session changes.
 - Overlapping upper maps fade around their entire perimeter. Bring forward changes order within a layer. Characters stay above maps.
-- **G** controls square or hex grid, pixel spacing, color, opacity (0–255) and snapping. A 1280 px map of 20 squares uses 64 px spacing. Embedded grid lines remain visible. Snapping works even with the overlay off. The first object anchors a group.
+- **G** controls square or hex grid, pixel spacing, line width (1–10 px), color, opacity (0–255) and snapping. A 1280 px map of 20 squares uses 64 px spacing. Embedded grid lines remain visible. Snapping works even with the overlay off. The first object anchors a group.
 
 ## Characters and combat
 Add a hero or NPC. In Properties (Enter), select role, color and build or import a portrait. Set HP, maximum, temporary HP, AC, initiative, conditions and private notes. Ungroup before editing an individual member.

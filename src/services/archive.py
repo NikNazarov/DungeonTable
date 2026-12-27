@@ -24,6 +24,7 @@ def read(path):
         if sum(i.file_size for i in z.infolist()) > 1500000000:
             raise ValueError("Archive > 1.5 GB")
         s = json.loads(z.read("party.json"))
+        s.setdefault("grid_width", 1)
         if s["version"] != 1 or not 4 <= s["cell"] <= 2048:
             raise ValueError("Version / grid")
         assets = {}

@@ -11,6 +11,7 @@ def party():
         items=[],
         library=[],
         grid=0,
+        grid_width=1,
         cell=64,
         alpha=95,
         color="#ffffff",
