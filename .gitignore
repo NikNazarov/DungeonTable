@@ -1,0 +1,65 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Python packaging and PyInstaller output
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+*.exe
+*.msi
+# Keep PyInstaller .spec and Inno Setup .iss files tracked.
+
+# Inno Setup output
+installer/*.exe
+Output/
+
+# Qt generated temporary files
+*.qmlc
+*.jsc
+
+# Local IDE settings
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+
+# Runtime logs and temporary files
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+*.dmp
+
+# Local campaigns and autosaves
+*.dndparty
+!Demo.dndparty
+!examples/**/*.dndparty
+autosaves/
+
+# OS metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
