@@ -1,8 +1,28 @@
-from main import *
+import json
+from pathlib import Path
+
+from PySide6.QtCore import QModelIndex, QPoint, Qt, QTimer
+from PySide6.QtWidgets import QApplication
+
+from src.models.party import actor, item, party, uid
+from src.services.archive import read, write
+from src.services.paths import DOCS, RESOURCES, ROOT
+from src.viewmodels.board import BoardVM
+from src.views.window import Window
 from PySide6.QtTest import QTest
 from tempfile import TemporaryDirectory
 
 app = QApplication.instance() or QApplication([])
+
+
+def test_project_files():
+    for lang in ("RU", "EN"):
+        assert (DOCS / f"Manual_{lang}.md").read_text(encoding="utf8")
+    for extension in ("ico", "png"):
+        assert (RESOURCES / f"DungeonTable.{extension}").is_file()
+    vm = BoardVM()
+    vm.reset(*read(ROOT / "examples" / "Demo.dndparty"))
+    assert vm.s["items"] and vm.assets
 
 
 def test_board():
@@ -68,7 +88,7 @@ def test_legacy_initiative():
 
 def test_combat(monkeypatch, tmp_path):
     rolls = iter([8, 10])
-    monkeypatch.setattr("viewmodel.randint", lambda low, high: next(rolls))
+    monkeypatch.setattr("src.viewmodels.board.randint", lambda low, high: next(rolls))
     w = Window()
     v = w.v
     a, b, c = [actor(name, 0, 0) for name in "ABC"]
@@ -107,7 +127,3 @@ def test_combat(monkeypatch, tmp_path):
     v.travel()
     assert v.order() == [b, a]
     w.deleteLater()
-
-
-if __name__ == "__main__":
-    test_board()

@@ -2,7 +2,7 @@ from PySide6.QtWidgets import *
 from PySide6.QtCore import *
 from PySide6.QtGui import *
 from math import *
-from viewmodel import *
+from src.models.party import item
 
 
 def rect(o):

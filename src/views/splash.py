@@ -1,4 +1,4 @@
-from pathlib import Path
+from src.services.paths import RESOURCES
 from PySide6.QtCore import Qt, QTimer, QRectF
 from PySide6.QtGui import QColor, QPainter, QPen, QFont, QPixmap
 from PySide6.QtWidgets import QApplication, QSplashScreen
@@ -8,7 +8,7 @@ class StartupSplash(QSplashScreen):
         pix = QPixmap(580, 280)
         pix.fill(QColor('#19232e'))
         super().__init__(pix)
-        self.logo = QPixmap(str(Path(__file__).resolve().parent / "DungeonTable.png"))
+        self.logo = QPixmap(str(RESOURCES / "DungeonTable.png"))
         self.english = english
         self.progress = 0
         self.message = ''

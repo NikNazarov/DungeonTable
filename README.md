@@ -1,4 +1,4 @@
-<img src="DungeonTable.png" alt="Dungeon Table icon" width="96" align="right">
+<img src="src/resources/DungeonTable.png" alt="Dungeon Table icon" width="96" align="right">
 
 # Dungeon Table
 
@@ -6,7 +6,7 @@ Dungeon Table is an offline virtual tabletop for in-person D&D and other tableto
 
 **Windows 10/11 x64** · **Python 3.12** · **PySide6** · **English and Russian**
 
-[English handbook](Manual_EN.md) · [Руководство на русском](Manual_RU.md) · [Windows build guide](README_BUILD_EN.md) · [Инструкция по сборке](README_BUILD_RU.md)
+[English handbook](docs/Manual_EN.md) · [Руководство на русском](docs/Manual_RU.md) · [Windows build guide](docs/README_BUILD_EN.md) · [Инструкция по сборке](docs/README_BUILD_RU.md)
 
 ## Run from source
 
@@ -15,7 +15,7 @@ Install Python 3.12 x64 with the Windows Python Launcher. Open PowerShell in the
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m src
 ```
 
 Once dependencies are installed, only the last command is needed. The app runs locally without an account or internet connection.
@@ -23,7 +23,7 @@ Once dependencies are installed, only the last command is needed. The app runs l
 ## Try the demo
 
 1. Switch languages through **Вид → English / Русский** if needed.
-2. Press **Ctrl+O**, open [Demo.dndparty](Demo.dndparty), and press **Home** to see the entire board.
+2. Press **Ctrl+O**, open [Demo.dndparty](examples/Demo.dndparty), and press **Home** to see the entire board.
 3. Double-click a map in the left panel to focus it. Demo maps are locked. Press **L** to unlock the selected map.
 4. Use **Ctrl+Shift+S** to save a working copy before editing.
 
@@ -87,18 +87,15 @@ Install Inno Setup 6 and make sure `python` resolves to Python 3.12 x64. Run `.\
 
 Keep the entire application folder together when distributing the unpacked build.
 
-### Code overview
+### Repository guide
 
-| File | Responsibility |
-| --- | --- |
-| [model.py](model.py) | Party records, assets, and ZIP serialization |
-| [viewmodel.py](viewmodel.py) | Selection, transformations, combat, undo and redo |
-| [board.py](board.py) | Board rendering with QWidget and QPainter, camera and input |
-| [main.py](main.py) | Application startup, menus, panels, and file operations |
-| [editor.py](editor.py) | Properties and editable character sheets |
-| [splash.py](splash.py) | Startup progress display |
-| [test_board.py](test_board.py) | Board, combat, and archive tests |
+Start with the [architecture](docs/ARCHITECTURE.md) for the module layout and data flow. See the [save format](docs/SAVE_FORMAT.md) before changing serialization.
+
+- [Changelog](CHANGELOG.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Source entry point](src/__main__.py)
+- [Tests](tests/test_board.py)
 
 ## Third-party components
 
-Bundled components retain their own licenses. See the [GPL v3](GPL-3) and [LGPL v3](LGPL-3) texts in this repository and the upstream sources for [Qt 6.8.3](https://download.qt.io/archive/qt/6.8/6.8.3/) and [PySide6 and Shiboken](https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/).
+Bundled components retain their own licenses. See the [GPL v3](docs/GPL-3) and [LGPL v3](docs/LGPL-3) texts in this repository and the upstream sources for [Qt 6.8.3](https://download.qt.io/archive/qt/6.8/6.8.3/) and [PySide6 and Shiboken](https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/).

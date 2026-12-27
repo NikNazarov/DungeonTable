@@ -13,7 +13,7 @@ OutputBaseFilename=DungeonTable-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=DungeonTable.ico
+SetupIconFile=src\resources\DungeonTable.ico
 UninstallDisplayIcon={app}\DungeonTable.exe
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -22,10 +22,10 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [Files]
 Source: "dist\DungeonTable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "Demo.dndparty"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Manual_*.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "LGPL-3"; DestDir: "{app}"; Flags: ignoreversion
-Source: "GPL-3"; DestDir: "{app}"; Flags: ignoreversion
+Source: "examples\Demo.dndparty"; DestDir: "{app}"; Flags: ignoreversion
+Source: "docs\Manual_*.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "docs\LGPL-3"; DestDir: "{app}"; Flags: ignoreversion
+Source: "docs\GPL-3"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\Dungeon Table"; Filename: "{app}\DungeonTable.exe"; IconFilename: "{app}\DungeonTable.exe"
 Name: "{autodesktop}\Dungeon Table"; Filename: "{app}\DungeonTable.exe"; IconFilename: "{app}\DungeonTable.exe"; Tasks: desktopicon

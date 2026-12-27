@@ -1,7 +1,7 @@
 from PySide6.QtCore import QObject, Signal
-from copy import deepcopy
+from src.commands.history import History
 from math import sin, cos, radians
-from model import *
+from src.models.party import party
 from random import randint
 from PySide6.QtGui import QTextCursor, QTextDocument, QTextTable
 
@@ -51,7 +51,7 @@ class BoardVM(QObject):
                 del obj["dexterity"]
         self._sync_combat()
         self.sel = set()
-        self.undo, self.redo = [], []
+        self.history = History()
         self.dirty = False
         self.changed.emit()
 
@@ -60,18 +60,14 @@ class BoardVM(QObject):
         return [o for o in self.s["items"] if o["id"] in self.sel]
 
     def mark(self):
-        self.undo.append(deepcopy(self.s))
-        self.undo = self.undo[-80:]
-        self.redo.clear()
+        self.history.record(self.s)
         self.dirty = True
 
-    def travel(self, back=True):
-        a, b = (self.undo, self.redo) if back else (self.redo, self.undo)
-        if a:
-            b.append(self.s)
-            camera = self.s["camera"]
-            self.s = a.pop()
-            self.s["camera"] = camera
+    def travel(self, back: bool = True) -> None:
+        restored = self.history.restore(self.s, back)
+        if restored is not None:
+            restored["camera"] = self.s["camera"]
+            self.s = restored
             self.sel.clear()
             self.dirty = True
             self.changed.emit()

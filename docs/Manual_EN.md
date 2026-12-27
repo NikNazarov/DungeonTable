@@ -1,7 +1,7 @@
 # Dungeon Table · GM handbook
 
 ## First run
-Extract the entire Windows ZIP into its own folder. Keep all files together and launch DungeonTable.exe. If startup fails, run diagnostic.cmd from that folder to see the error. No internet connection is required. Select **Файл → Открыть партию**, choose Demo.dndparty and press Home. Demo maps are locked. Select a map on the left and press L to unlock it. Switch languages via **Вид → English / Русский**. Existing names and sheet contents retain their language.
+Launch DungeonTable.exe after installation. From a source checkout, run `python -m src` in the repository root and open `examples/Demo.dndparty`. No internet connection is required. Select **Файл → Открыть партию**, choose Demo.dndparty and press Home. Demo maps are locked. Select a map on the left and press L to unlock it. Switch languages via **Вид → English / Русский**. Existing names and sheet contents retain their language.
 
 ## Board and camera
 - **Ctrl+I** imports multiple PNG, JPEG, BMP or WebP images side by side. Double-click a row on the left to focus that location on the shared board.
