@@ -97,6 +97,21 @@ def test_legacy_initiative():
     assert "dexterity" not in a and "dexterity" not in b
 
 
+def test_role_stats():
+    w = Window()
+    actors = [actor(name, 0, 0, role) for role, name in enumerate("ABCD")]
+    w.v.add(actors)
+    w.v.select(actors)
+    w.v.start_combat()
+    w.board.grab()
+    for i, obj in enumerate(w.v.order()):
+        visible = obj["role"] in (0, 3)
+        assert bool(w.board.actor_stats(obj)) == visible
+        assert bool(w.order.item(i).toolTip()) == visible
+        w.v.select([obj])
+        assert (w.t("КБ|AC") in w.info.text()) == visible
+
+
 def test_combat(monkeypatch, tmp_path):
     rolls = iter([8, 10])
     monkeypatch.setattr("src.viewmodels.board.randint", lambda low, high: next(rolls))

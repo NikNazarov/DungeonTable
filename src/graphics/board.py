@@ -2,7 +2,7 @@ from PySide6.QtWidgets import *
 from PySide6.QtCore import *
 from PySide6.QtGui import *
 from math import *
-from src.models.party import item
+from src.models.party import item, shows_combat_stats
 
 
 def rect(o):
@@ -139,6 +139,8 @@ class Board(QWidget):
                     )
 
     def actor_stats(self, actor: dict) -> str:
+        if not shows_combat_stats(actor["role"]):
+            return ""
         total = self.initiative_totals.get(actor["id"])
         initiative = str(total) if total is not None else f"{actor['initiative']:+}"
         return f"{self.host.t('КБ|AC')} {actor['ac']}   {self.host.t('ИНЦ|INIT')} {initiative}"
@@ -194,8 +196,7 @@ class Board(QWidget):
             p.fillRect(box, QColor("#18212b"))
             p.setPen(Qt.white)
             p.drawText(box, Qt.AlignCenter, label)
-            if not self.public:
-                stats = self.actor_stats(o)
+            if not self.public and (stats := self.actor_stats(o)):
                 width = p.fontMetrics().horizontalAdvance(stats) + 8
                 badge = QRectF(-width / 2, 38, width, 19)
                 p.fillRect(badge, QColor("#18212b"))

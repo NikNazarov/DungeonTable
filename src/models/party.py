@@ -45,6 +45,10 @@ def item(kind, name, x, y, w=64, h=64, **extra):
     )
 
 
+def shows_combat_stats(role: int) -> bool:
+    return role in (0, 3)  # Hero, enemy
+
+
 def actor(name, x, y, role=0):
     return item(
         "actor",

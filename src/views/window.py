@@ -7,7 +7,7 @@ from PySide6.QtGui import *
 from PySide6.QtWidgets import *
 
 from src.graphics.board import Board
-from src.models.party import actor, item, party, uid
+from src.models.party import actor, item, party, shows_combat_stats, uid
 from src.services.archive import digest, read, write
 from src.services.paths import DOCS
 from src.viewmodels.board import BoardVM
@@ -336,8 +336,12 @@ class Window(QMainWindow):
                 row = QListWidgetItem(self.order)
             total = entry["roll"] + entry["modifier"]
             marker = "▶ " if i == s["turn"] else ""
-            row.setText(f"{marker}{total}   {o['name']}")
-            row.setToolTip(f"D20 ({entry['roll']}) {entry['modifier']:+} = {total}")
+            if shows_combat_stats(o["role"]):
+                row.setText(f"{marker}{total}   {o['name']}")
+                row.setToolTip(f"D20 ({entry['roll']}) {entry['modifier']:+} = {total}")
+            else:
+                row.setText(marker + o["name"])
+                row.setToolTip("")
         self.round.setText(
             self.t("РАУНД  |ROUND  ") + str(s["round"]) if queue
             else self.t("Выберите персонажей для боя|Select characters for combat")
@@ -347,10 +351,10 @@ class Window(QMainWindow):
             o = v.chosen[0]
             info = o["name"]
             if o["kind"] == "actor":
-                info += (
-                    f"\nHP {o['hp']}/{o['maximum']}   +{o['temp']}   AC {o['ac']}\n"
-                    + o["status"]
-                )
+                info += f"\nHP {o['hp']}/{o['maximum']}   +{o['temp']}"
+                if shows_combat_stats(o["role"]):
+                    info += f"   {self.t('КБ|AC')} {o['ac']}"
+                info += "\n" + o["status"]
         self.info.setText(info)
         self.board.update()
 
@@ -451,7 +455,7 @@ class Window(QMainWindow):
                 ("hp", "HP", (0, 9999)),
                 ("maximum", "Max HP", (1, 9999)),
                 ("temp", "Временные HP|Temporary HP", (0, 9999)),
-                ("ac", "AC", (0, 999)),
+                ("ac", "КБ|AC", (0, 999)),
                 ("initiative", "Инициатива (бонус к D20)|Initiative (D20 modifier)", (-100, 999)),
                 ("status", "Состояния|Conditions", None),
                 ("notes", "Заметки мастера|GM notes", None),

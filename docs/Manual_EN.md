@@ -12,7 +12,7 @@ Launch DungeonTable.exe after installation. From a source checkout, run `python 
 - **G** controls square or hex grid, pixel spacing, line width (1–10 px), color, opacity (0–255) and snapping. A 1280 px map of 20 squares uses 64 px spacing. Embedded grid lines remain visible. Snapping works even with the overlay off. The first object anchors a group.
 
 ## Characters and combat
-Add a hero or NPC. In Properties (Enter), select role, color and build or import a portrait. Set HP, maximum, temporary HP, AC, initiative, conditions and private notes. Ungroup before editing an individual member.
+Add a hero or NPC. In Properties (Enter), select role, color and build or import a portrait. Set HP, maximum, temporary HP, AC and initiative (heroes and enemies only), conditions and private notes. Ungroup before editing an individual member.
 
 **Ctrl+L** opens the sheet. The header uses Properties. Enter other values manually. Rules and modifiers are not calculated. Place the caret in a cell for row and column actions, select adjacent cells to merge, or split a merged cell. Insert new tables outside existing tables. Apply fill, bold, italics or size. The template checkbox copies all contents into new sheets in this party, so design templates on a blank character. Confirm with OK.
 

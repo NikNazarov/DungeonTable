@@ -2,12 +2,15 @@ from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
 
+from src.models.party import shows_combat_stats
+
 
 def form(host, title, values, fields):
     d = QDialog(host)
     d.setWindowTitle(title)
     f = QFormLayout(d)
     widgets = {}
+    controls = {}
     for key, label, kind in fields:
         val = values[key]
         if isinstance(kind, list):
@@ -51,6 +54,14 @@ def form(host, title, values, fields):
             get = w.text
         f.addRow(host.t(label), w)
         widgets[key] = get
+        controls[key] = w
+    if "role" in controls:
+        def update_stats(role: int) -> None:
+            for key in ("ac", "initiative"):
+                f.setRowVisible(controls[key], shows_combat_stats(role))
+
+        controls["role"].currentIndexChanged.connect(update_stats)
+        update_stats(values["role"])
     ok = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
     ok.accepted.connect(d.accept)
     ok.rejected.connect(d.reject)
@@ -111,11 +122,10 @@ def sheet(host, o):
     layout = QVBoxLayout(d)
     bar = QToolBar()
     layout.addWidget(bar)
-    layout.addWidget(
-        QLabel(
-            f"{o['name']}   HP {o['hp']}/{o['maximum']}   +{o['temp']}   AC {o['ac']}   {t('ИНЦ|INIT')} {o['initiative']:+}"
-        )
-    )
+    header = f"{o['name']}   HP {o['hp']}/{o['maximum']}   +{o['temp']}"
+    if shows_combat_stats(o["role"]):
+        header += f"   {t('КБ|AC')} {o['ac']}   {t('ИНЦ|INIT')} {o['initiative']:+}"
+    layout.addWidget(QLabel(header))
     ed = QTextEdit()
     ed.setAcceptRichText(False)
     ed.setHtml(o["sheet"] or host.v.s["template"] or default_sheet(t))
