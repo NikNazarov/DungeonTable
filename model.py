@@ -19,6 +19,7 @@ def party():
         fog=False,
         strokes=[],
         history=[],
+        combat=[],
         turn=0,
         round=1,
         template="",

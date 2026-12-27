@@ -18,7 +18,11 @@ Add a hero or NPC. In Properties (Enter), select role, color and build or import
 
 Store selected saves a snapshot in the library. Double-click a preset to place an independently numbered copy at the viewport center. Repeated copies may overlap.
 
-Set an amount on the right, then use − HP or + HP. Damage consumes temporary HP first. All selected characters are affected. After setting initiatives use Combat → Start combat. All characters on the board participate in descending initiative order. Ctrl+Space advances the turn and wraps to a new round. Roll throws one selected die. Log lists rolls and HP button changes.
+Set an amount on the right, then use − HP or + HP. Damage consumes temporary HP first. All selected characters are affected. Roll throws one selected die. Log lists rolls and HP button changes.
+
+Select heroes and NPCs and click Start combat in the Combat panel. Only those characters participate. Each participant rolls D20 plus the Initiative modifier from Properties. Include the Dexterity modifier in this value. The label below the health bar shows armor class (AC) and initiative (INIT). It shows the signed modifier outside combat and the roll total during combat. Projector mode hides these values.
+
+Highest totals go first. Hover over a row to see the roll. Drag rows to reorder turns. ▶ marks the current turn. Ctrl+Space advances the turn and wraps to a new round. End combat clears the queue and resets the round while keeping characters, HP and the log.
 
 ## Drawing and projection
 Drag with Ruler, Radius, Cone or Pencil. One grid step represents five feet. Ruler is temporary. Other shapes remain editable objects. T adds a note at the center.

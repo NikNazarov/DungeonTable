@@ -138,6 +138,11 @@ class Board(QWidget):
                         )
                     )
 
+    def actor_stats(self, actor: dict) -> str:
+        total = self.initiative_totals.get(actor["id"])
+        initiative = str(total) if total is not None else f"{actor['initiative']:+}"
+        return f"{self.host.t('КБ|AC')} {actor['ac']}   {self.host.t('ИНЦ|INIT')} {initiative}"
+
     def draw(self, p, o):
         p.save()
         p.translate(o["x"], o["y"])
@@ -189,6 +194,13 @@ class Board(QWidget):
             p.fillRect(box, QColor("#18212b"))
             p.setPen(Qt.white)
             p.drawText(box, Qt.AlignCenter, label)
+            if not self.public:
+                stats = self.actor_stats(o)
+                width = p.fontMetrics().horizontalAdvance(stats) + 8
+                badge = QRectF(-width / 2, 38, width, 19)
+                p.fillRect(badge, QColor("#18212b"))
+                p.setPen(QColor("#ffcf7e"))
+                p.drawText(badge, Qt.AlignCenter, stats)
         elif k == "text":
             p.fillRect(r, QColor("#be182330"))
             p.setPen(QColor("#ffe1a0"))
@@ -242,6 +254,9 @@ class Board(QWidget):
         p.setTransform(self.camera())
         r = self.camera().inverted()[0].mapRect(QRectF(self.rect()))
         objs = self.ordered()
+        self.initiative_totals = {
+            entry["id"]: entry["roll"] + entry["modifier"] for entry in self.s["combat"]
+        }
         self.soft = set()
         maps = []
         for o in objs:

@@ -2,6 +2,36 @@ from PySide6.QtCore import QObject, Signal
 from copy import deepcopy
 from math import sin, cos, radians
 from model import *
+from random import randint
+from PySide6.QtGui import QTextCursor, QTextDocument, QTextTable
+
+
+def legacy_dex_modifier(actor: dict) -> int:
+    if score := actor.get("dexterity"):
+        return (score - 10) // 2
+    if not actor["sheet"]:
+        return 0
+    doc = QTextDocument()
+    doc.setHtml(actor["sheet"])
+    for table in doc.rootFrame().childFrames():
+        if not isinstance(table, QTextTable) or table.columns() < 2:
+            continue
+        for row in range(table.rows()):
+            def value(column: int) -> str:
+                cell = table.cellAt(row, column)
+                cursor = cell.firstCursorPosition()
+                cursor.setPosition(cell.lastCursorPosition().position(), QTextCursor.KeepAnchor)
+                return cursor.selectedText().strip().replace("−", "-")
+
+            if value(0).casefold() in ("ловкость", "dexterity"):
+                try:
+                    if value(1):
+                        return (int(value(1)) - 10) // 2
+                    if table.columns() >= 3:
+                        return int(value(2))
+                except ValueError:
+                    continue
+    return 0
 
 
 class BoardVM(QObject):
@@ -13,6 +43,13 @@ class BoardVM(QObject):
 
     def reset(self, s, assets):
         self.s, self.assets = s, assets
+        s.setdefault("combat", [])
+        for obj in s["items"] + s["library"]:
+            if obj["kind"] == "actor" and "dexterity" in obj:
+                if not obj.get("initiative"):
+                    obj["initiative"] = legacy_dex_modifier(obj)
+                del obj["dexterity"]
+        self._sync_combat()
         self.sel = set()
         self.undo, self.redo = [], []
         self.dirty = False
@@ -64,6 +101,7 @@ class BoardVM(QObject):
         self.s["items"] = [
             o for o in self.s["items"] if o["id"] not in self.sel or o["lock"]
         ]
+        self._sync_combat()
         self.select([])
 
     def transform(self, dx=0, dy=0, k=1, angle=0, commit=True):
@@ -111,11 +149,52 @@ class BoardVM(QObject):
             )
         self.changed.emit()
 
-    def order(self):
-        return sorted(
-            [o for o in self.s["items"] if o["kind"] == "actor"],
-            key=lambda o: -o["initiative"],
-        )
+    def _sync_combat(self) -> None:
+        queue = self.s["combat"]
+        ids = {o["id"] for o in self.s["items"] if o["kind"] == "actor"}
+        turn = self.s["turn"] % len(queue) if queue else 0
+        remaining = [entry for entry in queue if entry["id"] in ids]
+        self.s["combat"] = remaining
+        if not remaining:
+            self.s.update(turn=0, round=1)
+            return
+        following = next((e for e in queue[turn:] if e["id"] in ids), None)
+        if following is None:
+            self.s["round"] += 1
+        self.s["turn"] = remaining.index(following) if following else 0
+
+    def order(self) -> list[dict]:
+        actors = {o["id"]: o for o in self.s["items"] if o["kind"] == "actor"}
+        return [actors[e["id"]] for e in self.s["combat"]]
+
+    def start_combat(self) -> None:
+        actors = [o for o in self.chosen if o["kind"] == "actor"]
+        if not actors or self.s["combat"]:
+            return
+        queue = [
+            dict(id=o["id"], roll=randint(1, 20), modifier=o["initiative"])
+            for o in actors
+        ]
+        queue.sort(key=lambda e: e["roll"] + e["modifier"], reverse=True)
+        self.mark()
+        self.s.update(combat=queue, round=1, turn=0)
+        self.select([self.order()[0]])
+
+    def move_turn(self, source: int, target: int) -> None:
+        queue = self.s["combat"]
+        if source == target or not (0 <= source < len(queue) and 0 <= target < len(queue)):
+            return
+        self.mark()
+        active = queue[self.s["turn"]]
+        queue.insert(target, queue.pop(source))
+        self.s["turn"] = queue.index(active)
+        self.changed.emit()
+
+    def end_combat(self) -> None:
+        if self.s["combat"]:
+            self.mark()
+            self.s.update(combat=[], round=1, turn=0)
+            self.changed.emit()
 
     def advance(self):
         if self.order():

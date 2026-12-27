@@ -112,7 +112,7 @@ def sheet(host, o):
     layout.addWidget(bar)
     layout.addWidget(
         QLabel(
-            f"{o['name']}   HP {o['hp']}/{o['maximum']}   +{o['temp']}   AC {o['ac']}   INIT {o['initiative']}"
+            f"{o['name']}   HP {o['hp']}/{o['maximum']}   +{o['temp']}   AC {o['ac']}   {t('ИНЦ|INIT')} {o['initiative']:+}"
         )
     )
     ed = QTextEdit()

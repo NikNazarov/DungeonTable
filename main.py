@@ -115,8 +115,6 @@ class Window(QMainWindow):
             (
                 c,
                 [
-                    ("Следующий ход|Next turn", v.advance, "Ctrl+Space"),
-                    ("Начать бой|Start combat", self.start, None),
                     ("Журнал|Log", self.log, None),
                 ],
             ),
@@ -130,6 +128,9 @@ class Window(QMainWindow):
         ]:
             for args in rows:
                 self.action(menu, *args)
+        self.start_action = self.action(c, "Начать бой|Start combat", v.start_combat)
+        self.next_action = self.action(c, "Следующий ход →|Next turn →", v.advance, "Ctrl+Space")
+        self.end_action = self.action(c, "Завершить бой|End combat", v.end_combat)
         self.bar = self.addToolBar("Dungeon Table")
         self.bar.setObjectName("toolbar")
         self.bar.setMovable(False)
@@ -189,7 +190,7 @@ class Window(QMainWindow):
         button(left, "В библиотеку|Store selected", self.store)
         button(left, "На поле|Place on board", self.spawn)
         button(left, "Удалить шаблон|Remove preset", self.remove_preset)
-        right = dock("Мастер|Game master", Qt.RightDockWidgetArea, "right")
+        right = dock("Бой|Combat", Qt.RightDockWidgetArea, "right")
         self.info = QLabel()
         self.info.setTextFormat(Qt.PlainText)
         self.info.setWordWrap(True)
@@ -203,14 +204,25 @@ class Window(QMainWindow):
         row.addWidget(self.amount)
         button(row, "− HP", lambda: v.hurt(self.amount.value()))
         button(row, "+ HP", lambda: v.hurt(-self.amount.value()))
+        def combat_button(action: QAction) -> None:
+            control = QToolButton()
+            control.setDefaultAction(action)
+            control.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            right.addWidget(control)
+
+        combat_button(self.start_action)
         self.round = QLabel()
         right.addWidget(self.round)
         self.order = QListWidget()
+        self.order.setDragDropMode(QAbstractItemView.InternalMove)
+        self.order.setDefaultDropAction(Qt.MoveAction)
+        self.order.model().rowsMoved.connect(self.turn_moved)
         self.order.itemClicked.connect(
             lambda i: v.select([v.order()[self.order.row(i)]])
         )
         right.addWidget(self.order)
-        button(right, "Следующий ход →|Next turn →", v.advance)
+        combat_button(self.next_action)
+        combat_button(self.end_action)
         row = QHBoxLayout()
         right.addLayout(row)
         self.dice = QComboBox()
@@ -302,15 +314,24 @@ class Window(QMainWindow):
         self.items.blockSignals(False)
         self.library.clear()
         self.library.addItems([o["name"] for o in s["library"]])
-        self.order.clear()
-        for i, o in enumerate(v.order()):
-            self.order.addItem(
-                ("▶ " if i == s["turn"] else "")
-                + str(o["initiative"])
-                + "   "
-                + o["name"]
-            )
-        self.round.setText(self.t("РАУНД  |ROUND  ") + str(s["round"]))
+        queue = s["combat"]
+        self.start_action.setEnabled(not queue and any(o["kind"] == "actor" for o in v.chosen))
+        self.next_action.setEnabled(bool(queue))
+        self.end_action.setEnabled(bool(queue))
+        while self.order.count() > len(queue):
+            self.order.takeItem(self.order.count() - 1)
+        for i, (entry, o) in enumerate(zip(queue, v.order())):
+            row = self.order.item(i)
+            if row is None:
+                row = QListWidgetItem(self.order)
+            total = entry["roll"] + entry["modifier"]
+            marker = "▶ " if i == s["turn"] else ""
+            row.setText(f"{marker}{total}   {o['name']}")
+            row.setToolTip(f"D20 ({entry['roll']}) {entry['modifier']:+} = {total}")
+        self.round.setText(
+            self.t("РАУНД  |ROUND  ") + str(s["round"]) if queue
+            else self.t("Выберите персонажей для боя|Select characters for combat")
+        )
         info = self.t("Выбрано  |Selected  ") + str(len(v.chosen))
         if len(v.chosen) == 1:
             o = v.chosen[0]
@@ -420,7 +441,7 @@ class Window(QMainWindow):
                 ("maximum", "Max HP", (1, 9999)),
                 ("temp", "Временные HP|Temporary HP", (0, 9999)),
                 ("ac", "AC", (0, 999)),
-                ("initiative", "Инициатива|Initiative", (-100, 999)),
+                ("initiative", "Инициатива (бонус к D20)|Initiative (D20 modifier)", (-100, 999)),
                 ("status", "Состояния|Conditions", None),
                 ("notes", "Заметки мастера|GM notes", None),
             ]
@@ -478,10 +499,10 @@ class Window(QMainWindow):
                 o["group"] = groups.setdefault(o["group"], uid())
         self.v.add(objs)
 
-    def start(self):
-        self.v.mark()
-        self.v.s.update(round=1, turn=0)
-        self.refresh()
+    def turn_moved(self, parent: QModelIndex, first: int, last: int,
+                   destination: QModelIndex, row: int) -> None:
+        # Qt reports the insertion boundary before the source row is removed.
+        self.v.move_turn(first, row - 1 if row > first else row)
 
     def roll(self):
         k = self.dice.currentText()

@@ -22,7 +22,7 @@ def test_board():
     v.hurt(3)
     assert a["hp"] == 9
     v.travel()
-    assert v.order()[0]["hp"] == 12
+    assert v.s["items"][0]["hp"] == 12
     v.travel(False)
     w.fog(True)
     for i in range(3):
@@ -38,7 +38,7 @@ def test_board():
         QTest.mouseMove(b, QPoint(220, 200))
         b.grab()
         QTest.mouseRelease(b, Qt.LeftButton, pos=QPoint(220, 200))
-    v.select(v.order())
+    v.select([o for o in v.s["items"] if o["kind"] == "actor"])
     w.store()
     w.library.setCurrentRow(0)
     w.spawn()
@@ -52,6 +52,61 @@ def test_board():
         assert s == json.loads(json.dumps(v.s))
     v.dirty = False
     w.close()
+
+
+def test_legacy_initiative():
+    state = party()
+    a, b = actor("A", 0, 0), actor("B", 0, 0)
+    a["dexterity"] = 16
+    b.update(dexterity=0, sheet="<table><tr><td>Ловкость</td><td>9</td></tr></table>")
+    state.update(items=[a], library=[b])
+    vm = BoardVM()
+    vm.reset(state, {})
+    assert a["initiative"] == 3 and b["initiative"] == -1
+    assert "dexterity" not in a and "dexterity" not in b
+
+
+def test_combat(monkeypatch, tmp_path):
+    rolls = iter([8, 10])
+    monkeypatch.setattr("viewmodel.randint", lambda low, high: next(rolls))
+    w = Window()
+    v = w.v
+    a, b, c = [actor(name, 0, 0) for name in "ABC"]
+    a["initiative"] = 3
+    b["initiative"] = -1
+    m = item("map", "Map", 10000, 10000)
+    v.add([a, b, c, m])
+    v.select([m])
+    assert not w.start_action.isEnabled()
+    v.select([a, b, m])
+    w.board.grab()
+    assert w.board.actor_stats(a).endswith(" +3")
+    w.start_action.trigger()
+    w.board.grab()
+    assert w.board.actor_stats(a).endswith(" 11")
+    assert w.board.actor_stats(b).endswith(" 9")
+    assert v.order() == [a, b]
+    assert [e["modifier"] for e in v.s["combat"]] == [3, -1]
+    v.select([c])
+    assert w.order.model().moveRow(QModelIndex(), 0, QModelIndex(), 2)
+    assert v.order() == [b, a] and v.s["turn"] == 1
+    assert w.order.item(1).text() == "▶ 11   A"
+    w.next_action.trigger()
+    assert v.s["round"] == 2 and v.chosen == [b]
+    path = tmp_path / "battle.dndparty"
+    write(path, v.s, v.assets)
+    v.reset(*read(path))
+    assert v.order() == [b, a]
+    v.select([b])
+    v.delete()
+    assert v.order() == [a] and v.s["turn"] == 0
+    v.travel()
+    w.end_action.trigger()
+    assert not v.order() and not w.order.count()
+    assert v.s["round"] == 1 and len(v.s["items"]) == 4
+    v.travel()
+    assert v.order() == [b, a]
+    w.deleteLater()
 
 
 if __name__ == "__main__":
